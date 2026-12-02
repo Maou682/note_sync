@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   FileText,
   ArrowRight,
   LogIn,
-  UserPlus,
   Folder,
   Calendar,
   Zap,
@@ -201,8 +201,16 @@ export default function Home() {
       {/* Hero Section + Live Interactive Workspace Preview */}
       <section className="px-4 py-14 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          {/* Centered Headline & CTAs */}
+          {/* Centered Headline */}
           <div className="mx-auto max-w-3xl text-center">
+            <Image
+              src="/cat-mascot.gif"
+              alt="NoteSync Cat Mascot"
+              width={112}
+              height={112}
+              unoptimized
+              className="mx-auto mb-4 h-24 w-24 object-contain transition-transform duration-200 hover:scale-110 sm:h-28 sm:w-28"
+            />
             <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
               Capture your thoughts,
               <span className="mt-1 block text-purple-400">
@@ -214,29 +222,10 @@ export default function Home() {
               Write lecture notes, plan projects, and sort every idea with
               color-coded tags—built for speed without visual clutter.
             </p>
-
-            {/* Primary CTA Buttons */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link
-                href="/signup"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-purple-500 active:scale-95 sm:w-auto"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Create free workspace</span>
-              </Link>
-
-              <Link
-                href="/signin"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-800 bg-[#161524] px-7 py-3.5 text-sm font-semibold text-slate-200 transition-all duration-200 hover:scale-105 hover:border-purple-500 hover:bg-[#1B1A2D] hover:text-white active:scale-95 sm:w-auto"
-              >
-                <LogIn className="h-4 w-4 text-purple-400" />
-                <span>Sign in</span>
-              </Link>
-            </div>
           </div>
 
           {/* Interactive Live Workspace Showcase Window */}
-          <div className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-3xl border border-slate-800 bg-[#12111F]">
+          <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-3xl border border-slate-800 bg-[#12111F]">
             {/* Window Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 bg-[#161524] px-5 py-3.5">
               <div className="flex items-center gap-2">
@@ -270,7 +259,6 @@ export default function Home() {
                 })}
               </div>
             </div>
-
             {/* Preview Body */}
             <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-12">
               {/* Left Mini Stats Column */}

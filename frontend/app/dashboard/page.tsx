@@ -24,7 +24,6 @@ import {
   User,
   Lightbulb,
   Layers,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 
@@ -85,32 +84,32 @@ const TAG_ICON_LIST: {
     icon: <Briefcase className="h-5 w-5" />,
     barColor: "bg-purple-500",
     idleStyle:
-      "border-purple-800/70 bg-purple-950/60 text-purple-400 hover:border-purple-400 hover:bg-purple-950 hover:text-purple-200",
-    activeStyle: "border-purple-400 bg-purple-600 text-white",
+      "bg-purple-950/60 text-purple-400 shadow-md shadow-black/30 hover:bg-purple-950 hover:text-purple-200 hover:ring-1 hover:ring-purple-500/50",
+    activeStyle: "bg-purple-600 text-white shadow-lg shadow-purple-950/60",
   },
   {
     name: "School",
     icon: <GraduationCap className="h-5 w-5" />,
     barColor: "bg-indigo-500",
     idleStyle:
-      "border-indigo-800/70 bg-indigo-950/60 text-indigo-400 hover:border-indigo-400 hover:bg-indigo-950 hover:text-indigo-200",
-    activeStyle: "border-indigo-400 bg-indigo-600 text-white",
+      "bg-indigo-950/60 text-indigo-400 shadow-md shadow-black/30 hover:bg-indigo-950 hover:text-indigo-200 hover:ring-1 hover:ring-indigo-500/50",
+    activeStyle: "bg-indigo-600 text-white shadow-lg shadow-indigo-950/60",
   },
   {
     name: "Personal",
     icon: <User className="h-5 w-5" />,
     barColor: "bg-emerald-500",
     idleStyle:
-      "border-emerald-800/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 hover:bg-emerald-950 hover:text-emerald-200",
-    activeStyle: "border-emerald-400 bg-emerald-600 text-white",
+      "bg-emerald-950/60 text-emerald-400 shadow-md shadow-black/30 hover:bg-emerald-950 hover:text-emerald-200 hover:ring-1 hover:ring-emerald-500/50",
+    activeStyle: "bg-emerald-600 text-white shadow-lg shadow-emerald-950/60",
   },
   {
     name: "Ideas",
     icon: <Lightbulb className="h-5 w-5" />,
     barColor: "bg-amber-500",
     idleStyle:
-      "border-amber-800/70 bg-amber-950/60 text-amber-400 hover:border-amber-400 hover:bg-amber-950 hover:text-amber-200",
-    activeStyle: "border-amber-400 bg-amber-600 text-white",
+      "bg-amber-950/60 text-amber-400 shadow-md shadow-black/30 hover:bg-amber-950 hover:text-amber-200 hover:ring-1 hover:ring-amber-500/50",
+    activeStyle: "bg-amber-600 text-white shadow-lg shadow-amber-950/60",
   },
 ];
 
@@ -337,16 +336,17 @@ export default function DashboardPage() {
     selectedDayFilter.getFullYear() === today.getFullYear();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-slate-800/90 bg-[#12111F] p-4 text-slate-200">
+    <div className="flex h-full flex-col justify-between bg-[#12111F] p-4 text-slate-200 shadow-2xl shadow-black/60">
+      {/* Top Navigation & Tag Bubbles */}
       <div>
         {/* Brand Header */}
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between">
           <button
             type="button"
             onClick={() => router.push("/")}
             className="group flex cursor-pointer items-center gap-3 text-left transition-transform duration-200 hover:scale-105 active:scale-95"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600 text-white transition-colors duration-200 group-hover:bg-purple-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-950/60 transition-colors duration-200 group-hover:bg-purple-500">
               <FileText className="h-4 w-4" />
             </span>
             <div>
@@ -379,11 +379,11 @@ export default function DashboardPage() {
               setSelectedDayFilter(null);
               setIsMobileSidebarOpen(false);
             }}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "dashboard" &&
               selectedCategory === "All" &&
               !selectedDayFilter
-                ? "bg-purple-600 text-white"
+                ? "bg-purple-600 text-white shadow-lg shadow-purple-950/60"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -399,9 +399,9 @@ export default function DashboardPage() {
               setSelectedDayFilter(null);
               setIsMobileSidebarOpen(false);
             }}
-            className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
+            className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "notes"
-                ? "bg-purple-600 text-white"
+                ? "bg-purple-600 text-white shadow-lg shadow-purple-950/60"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -409,7 +409,7 @@ export default function DashboardPage() {
               <FileText className="h-4 w-4" />
               <span>My Notes</span>
             </span>
-            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+            <span className="rounded-md bg-[#1A192B] px-2 py-0.5 text-xs text-slate-300 shadow-inner">
               {notes.length}
             </span>
           </button>
@@ -421,9 +421,9 @@ export default function DashboardPage() {
               handleCycleCategory();
               setIsMobileSidebarOpen(false);
             }}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "categories"
-                ? "bg-purple-600 text-white"
+                ? "bg-purple-600 text-white shadow-lg shadow-purple-950/60"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -431,62 +431,132 @@ export default function DashboardPage() {
             <span>Categories</span>
           </button>
 
-          {/* Word-Based Category Filter List */}
-          <div className="pt-2.5 pl-2">
-            <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Filter by Tag
-            </p>
-            <div className="space-y-0.5">
-              {(["All", "Work", "School", "Personal", "Ideas"] as const).map(
-                (cat) => {
-                  const count =
-                    cat === "All"
-                      ? notes.length
-                      : stats.countsByCategory[cat] || 0;
+          {/* 2-Row Aligned Pill-Bubble Category Filter Grid */}
+          <div className="pt-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All");
+                setSelectedDayFilter(null);
+                setIsMobileSidebarOpen(false);
+              }}
+              title="Reset tag filter"
+              className="group mb-1.5 flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 transition-all duration-150 hover:bg-[#1B1A2E] hover:text-purple-400 active:scale-95"
+            >
+              <span>Filter by Tag</span>
+              {(selectedCategory !== "All" || selectedDayFilter) && (
+                <span className="text-[10px] font-medium normal-case text-purple-400 group-hover:text-purple-300">
+                  Reset
+                </span>
+              )}
+            </button>
+
+            <div className="space-y-1.5 px-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSelectedDayFilter(null);
+                  setIsMobileSidebarOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-full px-3 py-1 text-xs font-medium transition-all duration-200 hover:scale-[1.02] active:scale-95 ${
+                  selectedCategory === "All" && !selectedDayFilter
+                    ? "bg-purple-600 text-white shadow-md shadow-purple-950/60"
+                    : "bg-[#181729] text-slate-300 shadow-sm shadow-black/40 hover:bg-[#222038] hover:text-white"
+                }`}
+              >
+                <span>All Notes</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
+                    selectedCategory === "All" && !selectedDayFilter
+                      ? "bg-black/25 text-white"
+                      : "bg-[#0D0C18] text-slate-400"
+                  }`}
+                >
+                  {notes.length}
+                </span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    {
+                      label: "Work",
+                      activeClass:
+                        "bg-purple-600 text-white shadow-md shadow-purple-950/60",
+                    },
+                    {
+                      label: "School",
+                      activeClass:
+                        "bg-indigo-600 text-white shadow-md shadow-indigo-950/60",
+                    },
+                    {
+                      label: "Personal",
+                      activeClass:
+                        "bg-emerald-600 text-white shadow-md shadow-emerald-950/60",
+                    },
+                    {
+                      label: "Ideas",
+                      activeClass:
+                        "bg-amber-600 text-white shadow-md shadow-amber-950/60",
+                    },
+                  ] as const
+                ).map(({ label, activeClass }) => {
+                  const count = stats.countsByCategory[label] || 0;
                   const isActive =
-                    selectedCategory === cat && !selectedDayFilter;
+                    selectedCategory === label && !selectedDayFilter;
+
                   return (
                     <button
-                      key={cat}
+                      key={label}
                       type="button"
                       onClick={() => {
-                        setSelectedCategory(cat);
+                        setSelectedCategory(label);
                         setSelectedDayFilter(null);
                         setIsMobileSidebarOpen(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-200 hover:scale-105 active:scale-95 ${
                         isActive
-                          ? "bg-purple-950 text-purple-300"
-                          : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-slate-200"
+                          ? activeClass
+                          : "bg-[#181729] text-slate-300 shadow-sm shadow-black/40 hover:bg-[#222038] hover:text-white"
                       }`}
                     >
-                      <span>{cat}</span>
+                      <span className="truncate">{label}</span>
                       <span
-                        className={`rounded px-1.5 py-0.2 text-[10px] ${
+                        className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
                           isActive
-                            ? "bg-purple-900 text-purple-200"
-                            : "text-slate-500"
+                            ? "bg-black/25 text-white"
+                            : "bg-[#0D0C18] text-slate-400"
                         }`}
                       >
                         {count}
                       </span>
                     </button>
                   );
-                }
-              )}
+                })}
+              </div>
             </div>
           </div>
         </nav>
       </div>
 
+      {/* Middle Flex-Fill Mascot Area */}
+      <div className="flex flex-1 items-center justify-center py-2">
+        <img
+          src="/cat-mascot.gif"
+          alt="NoteSync Cat Mascot"
+          className="h-36 w-36 object-contain transition-transform duration-200 hover:scale-110"
+        />
+      </div>
+
       {/* Bottom Stay Productive Card + User Profile */}
-      <div className="space-y-3">
-        <div className="rounded-2xl border border-slate-800 bg-[#181729] p-3.5 text-center transition-colors duration-200 hover:border-purple-500/60">
-          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-purple-950 text-purple-400">
-            <Zap className="h-4 w-4" />
+      <div className="space-y-2.5">
+        <div className="rounded-2xl bg-[#181729] p-3 text-center shadow-lg shadow-black/40 transition-all duration-200 hover:shadow-xl hover:shadow-black/60">
+          <div className="mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-xl bg-purple-950 text-purple-400 shadow-md shadow-black/30">
+            <Zap className="h-3.5 w-3.5" />
           </div>
           <h3 className="text-xs font-semibold text-white">Stay Productive!</h3>
-          <p className="mt-1 text-[11px] leading-snug text-slate-400">
+          <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
             Organize your thoughts and never forget anything.
           </p>
           <button
@@ -496,7 +566,7 @@ export default function DashboardPage() {
               setIsNoteModalOpen(true);
               setIsMobileSidebarOpen(false);
             }}
-            className="mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-200 hover:scale-[1.03] hover:bg-purple-500 active:scale-95"
+            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-purple-950/60 transition-all duration-200 hover:scale-[1.03] hover:bg-purple-500 active:scale-95"
           >
             <span>Create Note</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -504,9 +574,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Profile Footer */}
-        <div className="flex items-center justify-between border-t border-slate-800/90 pt-3">
+        <div className="flex items-center justify-between rounded-xl bg-[#161524] px-3 py-2 shadow-md shadow-black/40">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white shadow-md shadow-purple-950/50">
               {userInitial}
             </span>
             <div className="min-w-0">
@@ -520,7 +590,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-all duration-150 hover:scale-110 hover:bg-slate-800 hover:text-white active:scale-95"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-all duration-150 hover:scale-110 hover:bg-[#211F36] hover:text-white active:scale-95"
             title="Sign out"
             aria-label="Sign out"
           >
@@ -540,7 +610,7 @@ export default function DashboardPage() {
       {isMobileSidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60"
+            className="fixed inset-0 bg-black/70"
             onClick={() => setIsMobileSidebarOpen(false)}
           />
           <aside className="relative z-10 w-64 max-w-xs">{sidebarContent}</aside>
@@ -550,12 +620,12 @@ export default function DashboardPage() {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col lg:overflow-hidden">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-slate-800/80 bg-[#0D0C18] px-4 sm:px-7">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 bg-[#0D0C18] px-4 shadow-md shadow-black/30 sm:px-7">
           <div className="flex flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="cursor-pointer rounded-lg border border-slate-800 bg-[#161524] p-2 text-slate-300 transition-all duration-150 hover:scale-105 hover:border-purple-500 hover:text-white active:scale-95 lg:hidden"
+              className="cursor-pointer rounded-lg bg-[#161524] p-2 text-slate-300 shadow-md shadow-black/40 transition-all duration-150 hover:scale-105 hover:bg-[#1E1C30] hover:text-white active:scale-95 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -569,7 +639,7 @@ export default function DashboardPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search your notes..."
-                className="w-full rounded-xl border border-slate-800 bg-[#161524] py-1.5 pl-10 pr-10 text-sm text-white placeholder:text-slate-500 transition-all duration-200 hover:border-purple-500/60 focus:border-purple-500 focus:bg-[#1B1A2D] focus:outline-none"
+                className="w-full rounded-xl bg-[#161524] py-2 pl-10 pr-10 text-sm text-white placeholder:text-slate-500 shadow-lg shadow-black/40 transition-all duration-200 hover:bg-[#1A192B] focus:bg-[#1B1A2D] focus:outline-none focus:ring-2 focus:ring-purple-500/60"
               />
               {searchQuery ? (
                 <button
@@ -581,7 +651,7 @@ export default function DashboardPage() {
                   <X className="h-3.5 w-3.5" />
                 </button>
               ) : (
-                <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-[#0D0C18] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline-block">
+                <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded bg-[#0D0C18] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 shadow-inner sm:inline-block">
                   /
                 </kbd>
               )}
@@ -596,7 +666,7 @@ export default function DashboardPage() {
                 setEditingNote(null);
                 setIsNoteModalOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-purple-500 active:scale-95"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg shadow-purple-950/60 transition-all duration-200 hover:scale-105 hover:bg-purple-500 active:scale-95"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">New Note</span>
@@ -605,7 +675,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-800 bg-[#161524] text-slate-400 transition-all duration-200 hover:scale-105 hover:border-red-500/60 hover:bg-red-950/40 hover:text-red-300 active:scale-95"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-[#161524] text-slate-400 shadow-md shadow-black/40 transition-all duration-200 hover:scale-105 hover:bg-red-950/50 hover:text-red-300 active:scale-95"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -637,15 +707,15 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                <div className="hidden items-center gap-2 rounded-full border border-purple-800/70 bg-purple-950/50 px-3 py-1 text-[11px] font-medium text-purple-300 sm:inline-flex">
+                <div className="hidden items-center gap-2 rounded-full bg-[#161524] px-3.5 py-1.5 text-[11px] font-medium text-purple-300 shadow-md shadow-black/40 sm:inline-flex">
                   <CheckCircle2 className="h-3.5 w-3.5 text-purple-400" />
                   <span>Workspace Synced</span>
                 </div>
               </div>
 
-              {/* 4 Interactive Metric Stat Cards */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                {/* Total Notes -> Shows All Notes */}
+              {/* 4 Shadow-Elevated Metric Stat Cards */}
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {/* Total Notes */}
                 <button
                   type="button"
                   onClick={() => {
@@ -653,10 +723,10 @@ export default function DashboardPage() {
                     setSelectedDayFilter(null);
                     setSearchQuery("");
                   }}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-[#161524] p-3 text-left transition-all duration-200 hover:scale-[1.015] hover:border-purple-500 hover:bg-[#1B1A2D] active:scale-[0.99]"
+                  className="group flex cursor-pointer items-center justify-between rounded-2xl bg-[#161524] p-3.5 text-left shadow-xl shadow-black/45 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.015] hover:bg-[#1B1A2D] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-950 text-purple-400 transition-transform duration-200 group-hover:scale-110">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-950 text-purple-400 shadow-md shadow-black/30 transition-transform duration-200 group-hover:scale-110">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div>
@@ -673,14 +743,14 @@ export default function DashboardPage() {
                   </span>
                 </button>
 
-                {/* Categories -> Cycles Through Tags */}
+                {/* Categories */}
                 <button
                   type="button"
                   onClick={handleCycleCategory}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-[#161524] p-3 text-left transition-all duration-200 hover:scale-[1.015] hover:border-indigo-500 hover:bg-[#1B1A2D] active:scale-[0.99]"
+                  className="group flex cursor-pointer items-center justify-between rounded-2xl bg-[#161524] p-3.5 text-left shadow-xl shadow-black/45 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.015] hover:bg-[#1B1A2D] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-950 text-indigo-400 transition-transform duration-200 group-hover:scale-110">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-950 text-indigo-400 shadow-md shadow-black/30 transition-transform duration-200 group-hover:scale-110">
                       <Folder className="h-4 w-4" />
                     </div>
                     <div>
@@ -697,17 +767,17 @@ export default function DashboardPage() {
                   </span>
                 </button>
 
-                {/* Total Words -> Opens New Note */}
+                {/* Total Words */}
                 <button
                   type="button"
                   onClick={() => {
                     setEditingNote(null);
                     setIsNoteModalOpen(true);
                   }}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-[#161524] p-3 text-left transition-all duration-200 hover:scale-[1.015] hover:border-amber-500 hover:bg-[#1B1A2D] active:scale-[0.99]"
+                  className="group flex cursor-pointer items-center justify-between rounded-2xl bg-[#161524] p-3.5 text-left shadow-xl shadow-black/45 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.015] hover:bg-[#1B1A2D] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-950 text-amber-400 transition-transform duration-200 group-hover:scale-110">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-950 text-amber-400 shadow-md shadow-black/30 transition-transform duration-200 group-hover:scale-110">
                       <BookOpen className="h-4 w-4" />
                     </div>
                     <div>
@@ -724,7 +794,7 @@ export default function DashboardPage() {
                   </span>
                 </button>
 
-                {/* Updated Today -> Filters to Today's Notes */}
+                {/* Updated Today */}
                 <button
                   type="button"
                   onClick={() => {
@@ -735,14 +805,14 @@ export default function DashboardPage() {
                       setSelectedCategory("All");
                     }
                   }}
-                  className={`group flex cursor-pointer items-center justify-between rounded-2xl border p-3 text-left transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] ${
+                  className={`group flex cursor-pointer items-center justify-between rounded-2xl p-3.5 text-left shadow-xl shadow-black/45 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.015] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.99] ${
                     isTodayFilterActive
-                      ? "border-emerald-400 bg-emerald-950/40"
-                      : "border-slate-800 bg-[#161524] hover:border-emerald-500 hover:bg-[#1B1A2D]"
+                      ? "bg-emerald-950/60 ring-1 ring-emerald-500/60"
+                      : "bg-[#161524] hover:bg-[#1B1A2D]"
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-950 text-emerald-400 transition-transform duration-200 group-hover:scale-110">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-950 text-emerald-400 shadow-md shadow-black/30 transition-transform duration-200 group-hover:scale-110">
                       <Clock className="h-4 w-4" />
                     </div>
                     <div>
@@ -767,12 +837,12 @@ export default function DashboardPage() {
                     <LayoutGrid className="h-4 w-4 text-purple-400" />
                     <h2 className="text-base font-bold text-white">Your Notes</h2>
                     {selectedCategory !== "All" && (
-                      <span className="rounded-md bg-purple-950 px-2 py-0.5 text-xs font-medium text-purple-300">
+                      <span className="rounded-md bg-purple-950 px-2 py-0.5 text-xs font-medium text-purple-300 shadow-sm shadow-black/30">
                         {selectedCategory}
                       </span>
                     )}
                     {selectedDayFilter && (
-                      <span className="rounded-md bg-emerald-950 px-2 py-0.5 text-xs font-medium text-emerald-300">
+                      <span className="rounded-md bg-emerald-950 px-2 py-0.5 text-xs font-medium text-emerald-300 shadow-sm shadow-black/30">
                         {selectedDayFilter.toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -810,9 +880,9 @@ export default function DashboardPage() {
                       setEditingNote(null);
                       setIsNoteModalOpen(true);
                     }}
-                    className="group flex w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-6 text-center transition-all duration-200 hover:scale-[1.008] hover:border-purple-500 hover:bg-[#171629] active:scale-[0.995]"
+                    className="group flex w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#141322] p-6 text-center shadow-xl shadow-black/45 transition-all duration-200 hover:scale-[1.008] hover:bg-[#19182B] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.995]"
                   >
-                    <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-purple-600 text-white transition-transform duration-200 group-hover:scale-110">
+                    <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-purple-600 text-white shadow-lg shadow-purple-950/70 transition-transform duration-200 group-hover:scale-110">
                       <Plus className="h-6 w-6" />
                     </span>
                     <span className="text-sm font-semibold text-white">
@@ -837,16 +907,16 @@ export default function DashboardPage() {
                       />
                     ))}
 
-                    {/* Create New Note Dashed Card */}
+                    {/* Shadow-Elevated Create New Note Card */}
                     <button
                       type="button"
                       onClick={() => {
                         setEditingNote(null);
                         setIsNoteModalOpen(true);
                       }}
-                      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-5 text-center transition-all duration-200 hover:scale-[1.015] hover:border-purple-500 hover:bg-[#171629] active:scale-[0.98]"
+                      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#141322] p-5 text-center shadow-xl shadow-black/45 transition-all duration-200 hover:scale-[1.015] hover:bg-[#19182B] hover:shadow-2xl hover:shadow-black/60 active:scale-[0.98]"
                     >
-                      <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-white transition-transform duration-200 group-hover:scale-110">
+                      <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-white shadow-lg shadow-purple-950/70 transition-transform duration-200 group-hover:scale-110">
                         <Plus className="h-5 w-5" />
                       </span>
                       <span className="text-sm font-semibold text-white">
@@ -863,10 +933,10 @@ export default function DashboardPage() {
               </section>
             </div>
 
-            {/* Right 4 Columns: Interactive Calendar + Multi-Color Quick Access */}
+            {/* Right 4 Columns: Shadow-Elevated Calendar + Multi-Color Quick Access */}
             <aside className="flex flex-col gap-4 xl:col-span-4">
-              {/* Interactive Calendar Card */}
-              <div className="rounded-2xl border border-slate-800 bg-[#161524] p-4 transition-colors duration-200 hover:border-slate-700">
+              {/* Shadow-Elevated Calendar Card */}
+              <div className="rounded-2xl bg-[#161524] p-4 shadow-xl shadow-black/50 transition-all duration-200 hover:shadow-2xl hover:shadow-black/60">
                 <div className="mb-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <CalendarIcon className="h-4 w-4 text-purple-400" />
@@ -880,7 +950,7 @@ export default function DashboardPage() {
                         setCalendarDate(new Date());
                         setSelectedDayFilter(null);
                       }}
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] px-2 py-0.5 text-[11px] font-medium text-purple-300 transition-all duration-150 hover:scale-105 hover:border-purple-500 hover:bg-purple-950 active:scale-95"
+                      className="cursor-pointer rounded-lg bg-[#1E1C30] px-2.5 py-0.5 text-[11px] font-medium text-purple-300 shadow-sm shadow-black/40 transition-all duration-150 hover:scale-105 hover:bg-purple-600 hover:text-white active:scale-95"
                     >
                       Today
                     </button>
@@ -895,7 +965,7 @@ export default function DashboardPage() {
                           )
                         )
                       }
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-purple-500 hover:text-white active:scale-95"
+                      className="cursor-pointer rounded-lg bg-[#1E1C30] p-1 text-slate-400 shadow-sm shadow-black/40 transition-all duration-150 hover:scale-110 hover:bg-[#27243D] hover:text-white active:scale-95"
                       aria-label="Previous month"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -914,7 +984,7 @@ export default function DashboardPage() {
                           )
                         )
                       }
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-purple-500 hover:text-white active:scale-95"
+                      className="cursor-pointer rounded-lg bg-[#1E1C30] p-1 text-slate-400 shadow-sm shadow-black/40 transition-all duration-150 hover:scale-110 hover:bg-[#27243D] hover:text-white active:scale-95"
                       aria-label="Next month"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -961,9 +1031,9 @@ export default function DashboardPage() {
                         }
                         className={`flex h-8 items-center justify-center rounded-lg font-medium transition-all duration-150 ${
                           isToday
-                            ? "cursor-pointer bg-purple-600 font-bold text-white hover:scale-105"
+                            ? "cursor-pointer bg-purple-600 font-bold text-white shadow-md shadow-purple-950/60 hover:scale-105"
                             : isSelectedDate
-                              ? "cursor-pointer border border-purple-400 bg-purple-950 font-bold text-purple-200 hover:scale-105"
+                              ? "cursor-pointer bg-purple-950 font-bold text-purple-200 shadow-sm shadow-black/40 hover:scale-105"
                               : cell.currentMonth
                                 ? "cursor-pointer text-slate-300 hover:scale-105 hover:bg-[#1E1C30] hover:text-white active:scale-95"
                                 : "cursor-default text-slate-600"
@@ -976,19 +1046,13 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Multi-Color Icon-Only Quick Access Card + Tag Distribution Bar */}
-              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-slate-800 bg-[#161524] p-4 transition-colors duration-200 hover:border-slate-700">
-                <div className="mb-2.5 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-purple-400" />
-                    <h3 className="text-sm font-bold text-white">
-                      Quick Access
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-300">
-                    <Sparkles className="h-3 w-3 text-purple-400" />
-                    <span>{selectedCategory}</span>
-                  </span>
+              {/* Shadow-Elevated Quick Access Card */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#161524] p-4 shadow-xl shadow-black/50 transition-all duration-200 hover:shadow-2xl hover:shadow-black/60">
+                <div className="mb-2.5 flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-purple-400" />
+                  <h3 className="text-sm font-bold text-white">
+                    Quick Access
+                  </h3>
                 </div>
 
                 {/* 3x2 Multi-Color Icon Grid */}
@@ -1002,10 +1066,10 @@ export default function DashboardPage() {
                     }}
                     title="All Notes"
                     aria-label="All Notes"
-                    className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
+                    className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 ${
                       selectedCategory === "All" && !selectedDayFilter
-                        ? "border-sky-400 bg-sky-600 text-white"
-                        : "border-sky-800/70 bg-sky-950/60 text-sky-400 hover:border-sky-400 hover:bg-sky-950 hover:text-sky-200"
+                        ? "bg-sky-600 text-white shadow-lg shadow-sky-950/60"
+                        : "bg-sky-950/60 text-sky-400 shadow-md shadow-black/30 hover:bg-sky-950 hover:text-sky-200 hover:ring-1 hover:ring-sky-500/50"
                     }`}
                   >
                     <Layers className="h-5 w-5" />
@@ -1024,7 +1088,7 @@ export default function DashboardPage() {
                         }}
                         title={tag.name}
                         aria-label={tag.name}
-                        className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
+                        className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 ${
                           isSelected ? tag.activeStyle : tag.idleStyle
                         }`}
                       >
@@ -1042,23 +1106,23 @@ export default function DashboardPage() {
                     }}
                     title="New Note"
                     aria-label="New Note"
-                    className="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-rose-500/70 bg-rose-950/50 text-rose-400 transition-all duration-200 hover:scale-105 hover:border-rose-400 hover:bg-rose-950 hover:text-rose-200 active:scale-95"
+                    className="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl bg-rose-950/50 text-rose-400 shadow-md shadow-black/30 transition-all duration-200 hover:scale-105 hover:bg-rose-950 hover:text-rose-200 hover:ring-1 hover:ring-rose-500/50 active:scale-95"
                   >
                     <Plus className="h-5 w-5" />
                   </button>
                 </div>
 
                 {/* Live Tag Breakdown Segmented Bar */}
-                <div className="mt-3 border-t border-slate-800/80 pt-2.5">
+                <div className="mt-3 pt-2.5">
                   <div className="mb-1.5 flex items-center justify-between text-[10px] text-slate-400">
                     <span>Tag Breakdown</span>
                     <span>
                       {notes.length} {notes.length === 1 ? "note" : "notes"}
                     </span>
                   </div>
-                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#0D0C18]">
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#0D0C18] shadow-inner">
                     {notes.length === 0 ? (
-                      <div className="h-full w-full bg-slate-800" />
+                      <div className="h-full w-full bg-slate-800/70" />
                     ) : (
                       TAG_ICON_LIST.map((tag) => {
                         const count = stats.countsByCategory[tag.name] || 0;
