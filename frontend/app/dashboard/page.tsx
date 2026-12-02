@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -24,6 +24,8 @@ import {
   User,
   Lightbulb,
   Layers,
+  Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -74,19 +76,22 @@ function detectCategory(note: Note): NoteCategory {
 const TAG_ICON_LIST: {
   name: NoteCategory;
   icon: React.ReactNode;
+  barColor: string;
   idleStyle: string;
   activeStyle: string;
 }[] = [
   {
     name: "Work",
     icon: <Briefcase className="h-5 w-5" />,
+    barColor: "bg-purple-500",
     idleStyle:
-      "border-violet-800/70 bg-violet-950/60 text-violet-400 hover:border-violet-400 hover:bg-violet-950 hover:text-violet-200",
-    activeStyle: "border-violet-400 bg-violet-600 text-white",
+      "border-purple-800/70 bg-purple-950/60 text-purple-400 hover:border-purple-400 hover:bg-purple-950 hover:text-purple-200",
+    activeStyle: "border-purple-400 bg-purple-600 text-white",
   },
   {
     name: "School",
     icon: <GraduationCap className="h-5 w-5" />,
+    barColor: "bg-indigo-500",
     idleStyle:
       "border-indigo-800/70 bg-indigo-950/60 text-indigo-400 hover:border-indigo-400 hover:bg-indigo-950 hover:text-indigo-200",
     activeStyle: "border-indigo-400 bg-indigo-600 text-white",
@@ -94,6 +99,7 @@ const TAG_ICON_LIST: {
   {
     name: "Personal",
     icon: <User className="h-5 w-5" />,
+    barColor: "bg-emerald-500",
     idleStyle:
       "border-emerald-800/70 bg-emerald-950/60 text-emerald-400 hover:border-emerald-400 hover:bg-emerald-950 hover:text-emerald-200",
     activeStyle: "border-emerald-400 bg-emerald-600 text-white",
@@ -101,6 +107,7 @@ const TAG_ICON_LIST: {
   {
     name: "Ideas",
     icon: <Lightbulb className="h-5 w-5" />,
+    barColor: "bg-amber-500",
     idleStyle:
       "border-amber-800/70 bg-amber-950/60 text-amber-400 hover:border-amber-400 hover:bg-amber-950 hover:text-amber-200",
     activeStyle: "border-amber-400 bg-amber-600 text-white",
@@ -109,6 +116,7 @@ const TAG_ICON_LIST: {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { user, signOut, isAuthenticated } = useAuth();
   const { notes, deleteNote } = useNotes();
@@ -121,7 +129,7 @@ export default function DashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState<"All" | NoteCategory>(
     "All"
   );
-  const [onlyToday, setOnlyToday] = useState(false);
+  const [selectedDayFilter, setSelectedDayFilter] = useState<Date | null>(null);
   const [activeNav, setActiveNav] = useState<
     "dashboard" | "notes" | "categories"
   >("dashboard");
@@ -135,6 +143,22 @@ export default function DashboardPage() {
       router.push("/signin");
     }
   }, [isAuthenticated, router]);
+
+  // Press "/" anywhere outside an input to jump straight to Search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const categorizedNotes = useMemo(() => {
     return notes.map((note) => ({
@@ -154,29 +178,42 @@ export default function DashboardPage() {
           note.title.toLowerCase().includes(q) ||
           note.content.toLowerCase().includes(q);
         const d = new Date(note.updatedAt);
-        const matchesToday =
-          !onlyToday ||
-          (d.getDate() === today.getDate() &&
-            d.getMonth() === today.getMonth() &&
-            d.getFullYear() === today.getFullYear());
+        const matchesDay =
+          !selectedDayFilter ||
+          (d.getDate() === selectedDayFilter.getDate() &&
+            d.getMonth() === selectedDayFilter.getMonth() &&
+            d.getFullYear() === selectedDayFilter.getFullYear());
 
-        return matchesCat && matchesSearch && matchesToday;
+        return matchesCat && matchesSearch && matchesDay;
       })
       .sort(
         (a, b) =>
           new Date(b.note.updatedAt).getTime() -
           new Date(a.note.updatedAt).getTime()
       );
-  }, [categorizedNotes, selectedCategory, searchQuery, onlyToday, today]);
+  }, [categorizedNotes, selectedCategory, searchQuery, selectedDayFilter]);
 
   const stats = useMemo(() => {
-    const distinctCategories = new Set(
-      categorizedNotes.map((item) => item.category)
-    ).size;
+    const countsByCategory: Record<NoteCategory, number> = {
+      Work: 0,
+      School: 0,
+      Personal: 0,
+      Ideas: 0,
+    };
+
+    categorizedNotes.forEach(({ category }) => {
+      countsByCategory[category] = (countsByCategory[category] || 0) + 1;
+    });
+
+    const distinctCategories = Object.values(countsByCategory).filter(
+      (c) => c > 0
+    ).length;
+
     const totalWords = notes.reduce((sum, n) => {
       const words = n.content?.trim().split(/\s+/).filter(Boolean).length || 0;
       return sum + words;
     }, 0);
+
     const updatedToday = notes.filter((n) => {
       const d = new Date(n.updatedAt);
       return (
@@ -191,6 +228,7 @@ export default function DashboardPage() {
       categoriesCount: distinctCategories,
       totalWords,
       updatedToday,
+      countsByCategory,
     };
   }, [notes, categorizedNotes, today]);
 
@@ -235,7 +273,28 @@ export default function DashboardPage() {
     ];
     const nextIndex = (order.indexOf(selectedCategory) + 1) % order.length;
     setSelectedCategory(order[nextIndex]);
-    setOnlyToday(false);
+    setSelectedDayFilter(null);
+  };
+
+  const handleDayClick = (day: number, currentMonth: boolean) => {
+    if (!currentMonth) return;
+    const clicked = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth(),
+      day
+    );
+
+    if (
+      selectedDayFilter &&
+      selectedDayFilter.getDate() === clicked.getDate() &&
+      selectedDayFilter.getMonth() === clicked.getMonth() &&
+      selectedDayFilter.getFullYear() === clicked.getFullYear()
+    ) {
+      setSelectedDayFilter(null);
+    } else {
+      setSelectedDayFilter(clicked);
+      setSelectedCategory("All");
+    }
   };
 
   const handleSignOut = () => {
@@ -271,6 +330,12 @@ export default function DashboardPage() {
   const displayName = user?.name || "Student";
   const userInitial = displayName.charAt(0).toUpperCase();
 
+  const isTodayFilterActive =
+    selectedDayFilter !== null &&
+    selectedDayFilter.getDate() === today.getDate() &&
+    selectedDayFilter.getMonth() === today.getMonth() &&
+    selectedDayFilter.getFullYear() === today.getFullYear();
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between border-r border-slate-800/90 bg-[#12111F] p-4 text-slate-200">
       <div>
@@ -279,14 +344,14 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="group flex cursor-pointer items-center gap-3 text-left transition-transform duration-200 hover:scale-[1.02] active:scale-95"
+            className="group flex cursor-pointer items-center gap-3 text-left transition-transform duration-200 hover:scale-105 active:scale-95"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white transition-colors duration-200 group-hover:bg-violet-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600 text-white transition-colors duration-200 group-hover:bg-purple-500">
               <FileText className="h-4 w-4" />
             </span>
             <div>
               <span className="block text-base font-bold tracking-tight text-white">
-                Note<span className="text-violet-400">Sync</span>
+                Note<span className="text-purple-400">Sync</span>
               </span>
               <span className="block text-[10px] text-slate-400">
                 Capture • Organize • Sync
@@ -311,14 +376,14 @@ export default function DashboardPage() {
             onClick={() => {
               setActiveNav("dashboard");
               setSelectedCategory("All");
-              setOnlyToday(false);
+              setSelectedDayFilter(null);
               setIsMobileSidebarOpen(false);
             }}
             className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "dashboard" &&
               selectedCategory === "All" &&
-              !onlyToday
-                ? "bg-violet-600 text-white"
+              !selectedDayFilter
+                ? "bg-purple-600 text-white"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -331,12 +396,12 @@ export default function DashboardPage() {
             onClick={() => {
               setActiveNav("notes");
               setSelectedCategory("All");
-              setOnlyToday(false);
+              setSelectedDayFilter(null);
               setIsMobileSidebarOpen(false);
             }}
             className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "notes"
-                ? "bg-violet-600 text-white"
+                ? "bg-purple-600 text-white"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -358,7 +423,7 @@ export default function DashboardPage() {
             }}
             className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
               activeNav === "categories"
-                ? "bg-violet-600 text-white"
+                ? "bg-purple-600 text-white"
                 : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-white"
             }`}
           >
@@ -373,27 +438,41 @@ export default function DashboardPage() {
             </p>
             <div className="space-y-0.5">
               {(["All", "Work", "School", "Personal", "Ideas"] as const).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat);
-                      setOnlyToday(false);
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
-                      selectedCategory === cat && !onlyToday
-                        ? "bg-violet-950 text-violet-300"
-                        : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-slate-200"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    {selectedCategory === cat && !onlyToday && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-                    )}
-                  </button>
-                )
+                (cat) => {
+                  const count =
+                    cat === "All"
+                      ? notes.length
+                      : stats.countsByCategory[cat] || 0;
+                  const isActive =
+                    selectedCategory === cat && !selectedDayFilter;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setSelectedDayFilter(null);
+                        setIsMobileSidebarOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
+                        isActive
+                          ? "bg-purple-950 text-purple-300"
+                          : "text-slate-400 hover:translate-x-1 hover:bg-[#1B1A2E] hover:text-slate-200"
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span
+                        className={`rounded px-1.5 py-0.2 text-[10px] ${
+                          isActive
+                            ? "bg-purple-900 text-purple-200"
+                            : "text-slate-500"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                }
               )}
             </div>
           </div>
@@ -402,8 +481,8 @@ export default function DashboardPage() {
 
       {/* Bottom Stay Productive Card + User Profile */}
       <div className="space-y-3">
-        <div className="rounded-2xl border border-slate-800 bg-[#181729] p-3.5 text-center transition-colors duration-200 hover:border-violet-500/50">
-          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-violet-950 text-violet-400">
+        <div className="rounded-2xl border border-slate-800 bg-[#181729] p-3.5 text-center transition-colors duration-200 hover:border-purple-500/60">
+          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-purple-950 text-purple-400">
             <Zap className="h-4 w-4" />
           </div>
           <h3 className="text-xs font-semibold text-white">Stay Productive!</h3>
@@ -417,7 +496,7 @@ export default function DashboardPage() {
               setIsNoteModalOpen(true);
               setIsMobileSidebarOpen(false);
             }}
-            className="mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-200 hover:scale-[1.03] hover:bg-violet-500 active:scale-95"
+            className="mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-200 hover:scale-[1.03] hover:bg-purple-500 active:scale-95"
           >
             <span>Create Note</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -427,7 +506,7 @@ export default function DashboardPage() {
         {/* Profile Footer */}
         <div className="flex items-center justify-between border-t border-slate-800/90 pt-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">
               {userInitial}
             </span>
             <div className="min-w-0">
@@ -476,7 +555,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="cursor-pointer rounded-lg border border-slate-800 bg-[#161524] p-2 text-slate-300 transition-all duration-150 hover:scale-105 hover:border-violet-500 hover:text-white active:scale-95 lg:hidden"
+              className="cursor-pointer rounded-lg border border-slate-800 bg-[#161524] p-2 text-slate-300 transition-all duration-150 hover:scale-105 hover:border-purple-500 hover:text-white active:scale-95 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -485,12 +564,27 @@ export default function DashboardPage() {
             <div className="relative w-full max-w-md">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search your notes..."
-                className="w-full rounded-xl border border-slate-800 bg-[#161524] py-1.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 transition-all duration-200 hover:border-slate-700 focus:border-violet-500 focus:bg-[#1B1A2D] focus:outline-none"
+                className="w-full rounded-xl border border-slate-800 bg-[#161524] py-1.5 pl-10 pr-10 text-sm text-white placeholder:text-slate-500 transition-all duration-200 hover:border-purple-500/60 focus:border-purple-500 focus:bg-[#1B1A2D] focus:outline-none"
               />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 hover:text-white"
+                  aria-label="Clear search"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-[#0D0C18] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline-block">
+                  /
+                </kbd>
+              )}
             </div>
           </div>
 
@@ -502,7 +596,7 @@ export default function DashboardPage() {
                 setEditingNote(null);
                 setIsNoteModalOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-violet-500 active:scale-95"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-purple-500 active:scale-95"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">New Note</span>
@@ -531,15 +625,22 @@ export default function DashboardPage() {
                   : "lg:overflow-hidden"
               }`}
             >
-              {/* Greeting Banner */}
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-white">
-                  {getGreeting()},{" "}
-                  <span className="text-violet-400">{displayName}!</span>
-                </h1>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Keep going. Great ideas are just a note away.
-                </p>
+              {/* Greeting Banner + Workspace Status Pill */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight text-white">
+                    {getGreeting()},{" "}
+                    <span className="text-purple-400">{displayName}!</span>
+                  </h1>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Keep going. Great ideas are just a note away.
+                  </p>
+                </div>
+
+                <div className="hidden items-center gap-2 rounded-full border border-purple-800/70 bg-purple-950/50 px-3 py-1 text-[11px] font-medium text-purple-300 sm:inline-flex">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-purple-400" />
+                  <span>Workspace Synced</span>
+                </div>
               </div>
 
               {/* 4 Interactive Metric Stat Cards */}
@@ -549,13 +650,13 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => {
                     setSelectedCategory("All");
-                    setOnlyToday(false);
+                    setSelectedDayFilter(null);
                     setSearchQuery("");
                   }}
-                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-[#161524] p-3 text-left transition-all duration-200 hover:scale-[1.015] hover:border-violet-500 hover:bg-[#1B1A2D] active:scale-[0.99]"
+                  className="group flex cursor-pointer items-center justify-between rounded-2xl border border-slate-800 bg-[#161524] p-3 text-left transition-all duration-200 hover:scale-[1.015] hover:border-purple-500 hover:bg-[#1B1A2D] active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-950 text-violet-400 transition-transform duration-200 group-hover:scale-110">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-950 text-purple-400 transition-transform duration-200 group-hover:scale-110">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div>
@@ -567,7 +668,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-violet-950 px-2.5 py-0.5 text-[11px] font-semibold text-violet-300 transition-colors group-hover:bg-violet-600 group-hover:text-white">
+                  <span className="rounded-full bg-purple-950 px-2.5 py-0.5 text-[11px] font-semibold text-purple-300 transition-colors group-hover:bg-purple-600 group-hover:text-white">
                     Active
                   </span>
                 </button>
@@ -623,15 +724,19 @@ export default function DashboardPage() {
                   </span>
                 </button>
 
-                {/* Updated Today -> Toggles Today's Notes Filter */}
+                {/* Updated Today -> Filters to Today's Notes */}
                 <button
                   type="button"
                   onClick={() => {
-                    setOnlyToday((prev) => !prev);
-                    setSelectedCategory("All");
+                    if (isTodayFilterActive) {
+                      setSelectedDayFilter(null);
+                    } else {
+                      setSelectedDayFilter(new Date());
+                      setSelectedCategory("All");
+                    }
                   }}
                   className={`group flex cursor-pointer items-center justify-between rounded-2xl border p-3 text-left transition-all duration-200 hover:scale-[1.015] active:scale-[0.99] ${
-                    onlyToday
+                    isTodayFilterActive
                       ? "border-emerald-400 bg-emerald-950/40"
                       : "border-slate-800 bg-[#161524] hover:border-emerald-500 hover:bg-[#1B1A2D]"
                   }`}
@@ -650,7 +755,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <span className="rounded-full bg-emerald-950 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-                    {onlyToday ? "Filtered" : "Synced"}
+                    {isTodayFilterActive ? "Filtered" : "Synced"}
                   </span>
                 </button>
               </div>
@@ -659,29 +764,34 @@ export default function DashboardPage() {
               <section className="flex flex-1 flex-col">
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <LayoutGrid className="h-4 w-4 text-violet-400" />
+                    <LayoutGrid className="h-4 w-4 text-purple-400" />
                     <h2 className="text-base font-bold text-white">Your Notes</h2>
                     {selectedCategory !== "All" && (
-                      <span className="rounded-md bg-violet-950 px-2 py-0.5 text-xs font-medium text-violet-300">
+                      <span className="rounded-md bg-purple-950 px-2 py-0.5 text-xs font-medium text-purple-300">
                         {selectedCategory}
                       </span>
                     )}
-                    {onlyToday && (
+                    {selectedDayFilter && (
                       <span className="rounded-md bg-emerald-950 px-2 py-0.5 text-xs font-medium text-emerald-300">
-                        Today
+                        {selectedDayFilter.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
                       </span>
                     )}
                   </div>
 
-                  {selectedCategory !== "All" || searchQuery || onlyToday ? (
+                  {selectedCategory !== "All" ||
+                  searchQuery ||
+                  selectedDayFilter ? (
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedCategory("All");
                         setSearchQuery("");
-                        setOnlyToday(false);
+                        setSelectedDayFilter(null);
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-violet-400 transition-all duration-150 hover:scale-105 hover:bg-violet-950/60 hover:text-violet-300 active:scale-95"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-purple-400 transition-all duration-150 hover:scale-105 hover:bg-purple-950/60 hover:text-purple-300 active:scale-95"
                     >
                       <span>View All</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -700,9 +810,9 @@ export default function DashboardPage() {
                       setEditingNote(null);
                       setIsNoteModalOpen(true);
                     }}
-                    className="group flex w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-6 text-center transition-all duration-200 hover:scale-[1.008] hover:border-violet-500 hover:bg-[#171629] active:scale-[0.995]"
+                    className="group flex w-full flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-6 text-center transition-all duration-200 hover:scale-[1.008] hover:border-purple-500 hover:bg-[#171629] active:scale-[0.995]"
                   >
-                    <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-violet-600 text-white transition-transform duration-200 group-hover:scale-110">
+                    <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-purple-600 text-white transition-transform duration-200 group-hover:scale-110">
                       <Plus className="h-6 w-6" />
                     </span>
                     <span className="text-sm font-semibold text-white">
@@ -711,7 +821,7 @@ export default function DashboardPage() {
                         : `Create ${selectedCategory} Note`}
                     </span>
                     <span className="mt-1 text-xs text-slate-400">
-                      Start writing something amazing
+                      Start writing something amazing in your workspace
                     </span>
                   </button>
                 ) : (
@@ -734,9 +844,9 @@ export default function DashboardPage() {
                         setEditingNote(null);
                         setIsNoteModalOpen(true);
                       }}
-                      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-5 text-center transition-all duration-200 hover:scale-[1.015] hover:border-violet-500 hover:bg-[#171629] active:scale-[0.98]"
+                      className="group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-800 bg-[#131221] p-5 text-center transition-all duration-200 hover:scale-[1.015] hover:border-purple-500 hover:bg-[#171629] active:scale-[0.98]"
                     >
-                      <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-violet-600 text-white transition-transform duration-200 group-hover:scale-110">
+                      <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-white transition-transform duration-200 group-hover:scale-110">
                         <Plus className="h-5 w-5" />
                       </span>
                       <span className="text-sm font-semibold text-white">
@@ -753,21 +863,24 @@ export default function DashboardPage() {
               </section>
             </div>
 
-            {/* Right 4 Columns: Snug Calendar + Taller Multi-Color Quick Access */}
+            {/* Right 4 Columns: Interactive Calendar + Multi-Color Quick Access */}
             <aside className="flex flex-col gap-4 xl:col-span-4">
-              {/* Snug Calendar Card */}
+              {/* Interactive Calendar Card */}
               <div className="rounded-2xl border border-slate-800 bg-[#161524] p-4 transition-colors duration-200 hover:border-slate-700">
                 <div className="mb-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CalendarIcon className="h-4 w-4 text-violet-400" />
+                    <CalendarIcon className="h-4 w-4 text-purple-400" />
                     <h3 className="text-sm font-bold text-white">Calendar</h3>
                   </div>
 
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setCalendarDate(new Date())}
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] px-2 py-0.5 text-[11px] font-medium text-violet-300 transition-all duration-150 hover:scale-105 hover:border-violet-500 hover:bg-violet-950 active:scale-95"
+                      onClick={() => {
+                        setCalendarDate(new Date());
+                        setSelectedDayFilter(null);
+                      }}
+                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] px-2 py-0.5 text-[11px] font-medium text-purple-300 transition-all duration-150 hover:scale-105 hover:border-purple-500 hover:bg-purple-950 active:scale-95"
                     >
                       Today
                     </button>
@@ -782,7 +895,7 @@ export default function DashboardPage() {
                           )
                         )
                       }
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-violet-500 hover:text-white active:scale-95"
+                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-purple-500 hover:text-white active:scale-95"
                       aria-label="Previous month"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -801,7 +914,7 @@ export default function DashboardPage() {
                           )
                         )
                       }
-                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-violet-500 hover:text-white active:scale-95"
+                      className="cursor-pointer rounded-lg border border-slate-800 bg-[#1E1C30] p-1 text-slate-400 transition-all duration-150 hover:scale-110 hover:border-purple-500 hover:text-white active:scale-95"
                       aria-label="Next month"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -820,7 +933,7 @@ export default function DashboardPage() {
                   <span>Sat</span>
                 </div>
 
-                {/* Compact 5-Row Calendar Days Grid */}
+                {/* Clickable 5-Row Calendar Days Grid */}
                 <div className="grid grid-cols-7 gap-1 text-center text-xs">
                   {calendarGrid.cells.map((cell, idx) => {
                     const isToday =
@@ -829,51 +942,68 @@ export default function DashboardPage() {
                       calendarDate.getMonth() === today.getMonth() &&
                       calendarDate.getFullYear() === today.getFullYear();
 
+                    const isSelectedDate =
+                      cell.currentMonth &&
+                      selectedDayFilter !== null &&
+                      cell.day === selectedDayFilter.getDate() &&
+                      calendarDate.getMonth() ===
+                        selectedDayFilter.getMonth() &&
+                      calendarDate.getFullYear() ===
+                        selectedDayFilter.getFullYear();
+
                     return (
-                      <div
+                      <button
                         key={idx}
-                        className={`flex h-8 cursor-default items-center justify-center rounded-lg font-medium transition-all duration-150 ${
+                        type="button"
+                        disabled={!cell.currentMonth}
+                        onClick={() =>
+                          handleDayClick(cell.day, cell.currentMonth)
+                        }
+                        className={`flex h-8 items-center justify-center rounded-lg font-medium transition-all duration-150 ${
                           isToday
-                            ? "bg-violet-600 font-bold text-white"
-                            : cell.currentMonth
-                              ? "text-slate-300 hover:bg-[#1E1C30] hover:text-white"
-                              : "text-slate-600"
+                            ? "cursor-pointer bg-purple-600 font-bold text-white hover:scale-105"
+                            : isSelectedDate
+                              ? "cursor-pointer border border-purple-400 bg-purple-950 font-bold text-purple-200 hover:scale-105"
+                              : cell.currentMonth
+                                ? "cursor-pointer text-slate-300 hover:scale-105 hover:bg-[#1E1C30] hover:text-white active:scale-95"
+                                : "cursor-default text-slate-600"
                         }`}
                       >
                         {cell.day}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Taller Multi-Color Icon-Only Quick Access Card */}
-              <div className="flex flex-1 flex-col rounded-2xl border border-slate-800 bg-[#161524] p-4 transition-colors duration-200 hover:border-slate-700">
-                <div className="mb-3 flex items-center justify-between">
+              {/* Multi-Color Icon-Only Quick Access Card + Tag Distribution Bar */}
+              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-slate-800 bg-[#161524] p-4 transition-colors duration-200 hover:border-slate-700">
+                <div className="mb-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-violet-400" />
+                    <Zap className="h-4 w-4 text-purple-400" />
                     <h3 className="text-sm font-bold text-white">
                       Quick Access
                     </h3>
                   </div>
-                  <span className="text-[11px] text-slate-500">
-                    {selectedCategory}
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-300">
+                    <Sparkles className="h-3 w-3 text-purple-400" />
+                    <span>{selectedCategory}</span>
                   </span>
                 </div>
 
-                {/* Full-Height 3x2 Multi-Color Icon Grid with Hover Scale */}
+                {/* 3x2 Multi-Color Icon Grid */}
                 <div className="grid flex-1 grid-cols-3 grid-rows-2 gap-2.5">
                   {/* All Notes (Sky Blue) */}
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedCategory("All");
-                      setOnlyToday(false);
+                      setSelectedDayFilter(null);
                     }}
                     title="All Notes"
                     aria-label="All Notes"
-                    className={`flex min-h-[64px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
-                      selectedCategory === "All" && !onlyToday
+                    className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
+                      selectedCategory === "All" && !selectedDayFilter
                         ? "border-sky-400 bg-sky-600 text-white"
                         : "border-sky-800/70 bg-sky-950/60 text-sky-400 hover:border-sky-400 hover:bg-sky-950 hover:text-sky-200"
                     }`}
@@ -881,7 +1011,7 @@ export default function DashboardPage() {
                     <Layers className="h-5 w-5" />
                   </button>
 
-                  {/* Work (Violet), School (Indigo), Personal (Emerald), Ideas (Amber) */}
+                  {/* Work (Purple), School (Indigo), Personal (Emerald), Ideas (Amber) */}
                   {TAG_ICON_LIST.map((tag) => {
                     const isSelected = selectedCategory === tag.name;
                     return (
@@ -890,11 +1020,11 @@ export default function DashboardPage() {
                         type="button"
                         onClick={() => {
                           setSelectedCategory(tag.name);
-                          setOnlyToday(false);
+                          setSelectedDayFilter(null);
                         }}
                         title={tag.name}
                         aria-label={tag.name}
-                        className={`flex min-h-[64px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
+                        className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95 ${
                           isSelected ? tag.activeStyle : tag.idleStyle
                         }`}
                       >
@@ -912,10 +1042,39 @@ export default function DashboardPage() {
                     }}
                     title="New Note"
                     aria-label="New Note"
-                    className="flex min-h-[64px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-rose-500/70 bg-rose-950/50 text-rose-400 transition-all duration-200 hover:scale-105 hover:border-rose-400 hover:bg-rose-950 hover:text-rose-200 active:scale-95"
+                    className="flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border border-dashed border-rose-500/70 bg-rose-950/50 text-rose-400 transition-all duration-200 hover:scale-105 hover:border-rose-400 hover:bg-rose-950 hover:text-rose-200 active:scale-95"
                   >
                     <Plus className="h-5 w-5" />
                   </button>
+                </div>
+
+                {/* Live Tag Breakdown Segmented Bar */}
+                <div className="mt-3 border-t border-slate-800/80 pt-2.5">
+                  <div className="mb-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                    <span>Tag Breakdown</span>
+                    <span>
+                      {notes.length} {notes.length === 1 ? "note" : "notes"}
+                    </span>
+                  </div>
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#0D0C18]">
+                    {notes.length === 0 ? (
+                      <div className="h-full w-full bg-slate-800" />
+                    ) : (
+                      TAG_ICON_LIST.map((tag) => {
+                        const count = stats.countsByCategory[tag.name] || 0;
+                        if (count === 0) return null;
+                        const widthPercent = (count / notes.length) * 100;
+                        return (
+                          <div
+                            key={tag.name}
+                            style={{ width: `${widthPercent}%` }}
+                            title={`${tag.name}: ${count}`}
+                            className={`h-full transition-all duration-300 ${tag.barColor}`}
+                          />
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
             </aside>
