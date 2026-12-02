@@ -12,7 +12,6 @@ import {
   Zap,
   ShieldCheck,
   Search,
-  Sparkles,
   Briefcase,
   GraduationCap,
   User,
@@ -204,11 +203,6 @@ export default function Home() {
         <div className="mx-auto max-w-6xl">
           {/* Centered Headline & CTAs */}
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-800/80 bg-purple-950/60 px-4 py-1.5 text-xs font-semibold text-purple-300">
-              <Sparkles className="h-3.5 w-3.5 text-purple-400" />
-              <span>Focused Dark Workspace for Students &amp; Creators</span>
-            </div>
-
             <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">
               Capture your thoughts,
               <span className="mt-1 block text-purple-400">

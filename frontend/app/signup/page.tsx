@@ -244,7 +244,7 @@ export default function SignUpPage() {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="John Doe"
+                    placeholder="Ethom Vaugh Ghan"
                     autoComplete="name"
                     className="w-full cursor-text rounded-xl border border-slate-800 bg-[#0D0C18] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 transition-all duration-200 hover:border-purple-500 hover:bg-[#111022] focus:border-purple-500 focus:outline-none [color-scheme:dark]"
                   />
@@ -269,7 +269,7 @@ export default function SignUpPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder="nigga@example.com"
                     autoComplete="email"
                     className="w-full cursor-text rounded-xl border border-slate-800 bg-[#0D0C18] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 transition-all duration-200 hover:border-purple-500 hover:bg-[#111022] focus:border-purple-500 focus:outline-none [color-scheme:dark]"
                   />
