@@ -1,3 +1,5 @@
+export type NoteCategory = "Work" | "School" | "Personal" | "Ideas";
+
 export interface User {
   id: string;
   email: string;
@@ -9,6 +11,7 @@ export interface Note {
   userId: string;
   title: string;
   content: string;
+  category?: NoteCategory;
   createdAt: string;
   updatedAt: string;
 }
