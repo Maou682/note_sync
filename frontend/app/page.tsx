@@ -43,17 +43,17 @@ const DEMO_WORKSPACE: Record<
     stats: { notes: 12, words: 1840, streak: "4 updated today" },
     notes: [
       {
-        title: "Q4 Sprint Roadmap & Deliverables",
+        title: "Git Push --force on Saturday",
         preview:
-          "Finalize API endpoints by Thursday, review UI micro-interactions, and push production build.",
-        updated: "12 mins ago",
+          "Deploy to production at 4:59 PM, mute Slack notifications, and flee the country.",
+        updated: "right before everything broke",
         tag: "Work",
       },
       {
-        title: "Client Presentation Talking Points",
+        title: "Reply All --unsubscribe",
         preview:
-          "Highlight instant search filtering, zero-clutter dark mode, and tag organization.",
-        updated: "2 hours ago",
+          "Accidentally reply-all to a company-wide email of 4,000 employees, then fake your own death.",
+        updated: "2 mins before HR called",
         tag: "Work",
       },
     ],
@@ -64,17 +64,17 @@ const DEMO_WORKSPACE: Record<
     stats: { notes: 9, words: 2410, streak: "2 updated today" },
     notes: [
       {
-        title: "Data Structures — Binary Trees & Big-O",
+        title: "Groupmates na Seen Zone Lang",
         preview:
-          "Balanced BST guarantees O(log n) search, insert, and delete operations across nodes.",
-        updated: "25 mins ago",
+          "ko na gumawa ng Title Page, Chapter 1-5, at PowerPoint. Sila na bahala mag-print at mag-dasal sa defense.",
+        updated: "11:58 PM (11:59 PM deadline)",
         tag: "School",
       },
       {
-        title: "Software Engineering Rubric Checklist",
+        title: "ChatGPT + Quillbot Combo",
         preview:
-          "Verify responsive breakpoints, clean Tailwind utilities, and complete CRUD persistence.",
-        updated: "Yesterday",
+          "I-paste sa ChatGPT, i-paraphrase sa Quillbot, tapos palitan yung ibang words ng Tagalog para di halata.",
+        updated: "3 kopiko brown",
         tag: "School",
       },
     ],
@@ -85,16 +85,16 @@ const DEMO_WORKSPACE: Record<
     stats: { notes: 6, words: 920, streak: "1 updated today" },
     notes: [
       {
-        title: "Weekend Reset & Reading List",
+        title: "Kerwin Noja",
         preview:
-          "Finish Atomic Habits chapter 4, organize desk setup, and prep meals for Monday.",
-        updated: "1 hour ago",
+          "Kerwin Noja ahh kapatid ni Roveline, uncle ni Bobet.",
+        updated: "100 light Years Ago",
         tag: "Personal",
       },
       {
-        title: "Fitness & Hydration Goals",
+        title: "Bosseng! Mang Ina Mo!",
         preview:
-          "30-minute evening walk + 2.5L water target daily to stay sharp during study sessions.",
+          "Hoyyy! walang kanin Bosseng. p*t*ng in*ng yan, nag babayad kami dito ng unli rice tas walang kanin.",
         updated: "3 days ago",
         tag: "Personal",
       },
@@ -106,16 +106,16 @@ const DEMO_WORKSPACE: Record<
     stats: { notes: 8, words: 1350, streak: "3 updated today" },
     notes: [
       {
-        title: "Keyboard Shortcuts for Power Users",
+        title: "Mga Bagay Na Nakaka-iyak",
         preview:
-          "Press Cmd/Ctrl + K to jump straight to search or N to open a blank note modal.",
+          "Kapag ba ang tuhod ay malungkot tawag dun sad-knesss? Pag Masaya namn Tawag dun Happy-Knees?.",
         updated: "5 mins ago",
         tag: "Ideas",
       },
       {
-        title: "Markdown Export & Study Flashcards",
+        title: "Frog.jpeg",
         preview:
-          "Convert bulleted class notes into quick self-quiz cards before exam week.",
+          "Pag ba ang PALAKA nag ka ngipin, Tawag dun PALAKANG-TOOTH?.",
         updated: "4 hours ago",
         tag: "Ideas",
       },
@@ -307,7 +307,7 @@ export default function Home() {
               {/* Right Live Filtered Note Cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
                 {currentDemo.notes.map((item) => (
-                  <Link
+                  <Link 
                     key={item.title}
                     href="/signup"
                     className={`group flex flex-col justify-between rounded-2xl border border-slate-800 bg-[#161524] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-[#1B1A2D] ${currentDemo.cardBorder}`}
